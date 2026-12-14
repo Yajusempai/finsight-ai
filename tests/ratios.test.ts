@@ -1,19 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { computeRatios } from "../lib/metrics/ratios";
-import type { CompanyFinancials, DataPoint, FiscalYear, MetricKey } from "../lib/types";
 
-// Synthetic, round numbers so every expected value can be checked by hand.
-const KEYS: MetricKey[] = ["revenue", "grossProfit", "operatingIncome", "netIncome", "operatingCashFlow", "totalAssets", "totalLiabilities", "currentAssets", "currentLiabilities", "equity", "accountsReceivable"];
-const dp = (value: number): DataPoint => ({
-  basis: "reported",
-  value,
-  source: { taxonomy: "us-gaap", tag: "X", form: "10-K", accn: "a", filed: "2024-11-01", end: "2024-09-30", url: "u" },
-});
-function year(fiscalYear: number, end: string, v: Partial<Record<MetricKey, number>>): FiscalYear {
-  const values = Object.fromEntries(KEYS.map((k) => [k, v[k] === undefined ? null : dp(v[k]!)])) as FiscalYear["values"];
-  return { fiscalYear, end, values };
-}
-const fin = (years: FiscalYear[]): CompanyFinancials => ({ ticker: "T", cik: "0", name: "T", years });
+import { fin, year as mk } from "./helpers";
+const year = (fy: number, end: string, v: Parameters<typeof mk>[1]) => mk(fy, v, end);
 
 const y2023 = year(2023, "2023-09-30", { revenue: 1000, netIncome: 100, totalAssets: 1800, equity: 600 });
 const y2024 = year(2024, "2024-09-30", {

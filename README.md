@@ -17,7 +17,7 @@ npm test                     # unit tests (Vitest)
 
 - [x] Stage 1 — SEC ticker → CIK lookup, Company Facts fetch (server-side, cached 1 day), XBRL normalisation
 - [x] Stage 2 — Ratio engine (`lib/metrics/ratios.ts`): 8 ratios, each with formula, inputs and a reason when not computable
-- [ ] Stage 3 — Red flag rules + evidence
+- [x] Stage 3 — Red flag rules + evidence (`lib/flags/`): 5 rules, thresholds in one file, each result carries its numbers, formulas and source filings
 - [ ] Stage 4 — Dashboard UI
 - [ ] Stage 5 — Research report
 - [ ] Stage 6 — Polish + Vercel deploy

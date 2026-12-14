@@ -5,6 +5,8 @@ import { getCompanyFinancials } from "@/lib/sec/data";
 import { FinancialsTable } from "@/components/FinancialsTable";
 import { RatioTable } from "@/components/RatioTable";
 import { computeRatios } from "@/lib/metrics/ratios";
+import { evaluateRules } from "@/lib/flags/rules";
+import { SignalsList } from "@/components/SignalsList";
 
 export default function CompanyPage({ params }: PageProps<"/company/[ticker]">) {
   return (
@@ -34,6 +36,7 @@ async function Company({ params }: { params: Promise<{ ticker: string }> }) {
     return <Message title={title} body={res.message} />;
   }
   const data = res.data;
+  const ratios = computeRatios(data);
   if (data.years.length === 0) return <Message title={`No annual data for ${ticker}`} body="No 10-K financial data was found in SEC XBRL filings." />;
 
   return (
@@ -44,7 +47,8 @@ async function Company({ params }: { params: Promise<{ ticker: string }> }) {
         <p className="text-sm text-slate-500">CIK {data.cik} · annual 10-K data · hover a value for its XBRL tag, click to open the filing</p>
       </div>
       <FinancialsTable data={data} />
-      <RatioTable rows={computeRatios(data)} />
+      <RatioTable rows={ratios} />
+      <SignalsList results={evaluateRules(data, ratios)} />
     </div>
   );
 }

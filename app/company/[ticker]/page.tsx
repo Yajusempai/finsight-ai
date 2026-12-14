@@ -3,6 +3,8 @@ import Link from "next/link";
 import { cleanTicker } from "@/lib/sec/client";
 import { getCompanyFinancials } from "@/lib/sec/data";
 import { FinancialsTable } from "@/components/FinancialsTable";
+import { RatioTable } from "@/components/RatioTable";
+import { computeRatios } from "@/lib/metrics/ratios";
 
 export default function CompanyPage({ params }: PageProps<"/company/[ticker]">) {
   return (
@@ -42,6 +44,7 @@ async function Company({ params }: { params: Promise<{ ticker: string }> }) {
         <p className="text-sm text-slate-500">CIK {data.cik} · annual 10-K data · hover a value for its XBRL tag, click to open the filing</p>
       </div>
       <FinancialsTable data={data} />
+      <RatioTable rows={computeRatios(data)} />
     </div>
   );
 }

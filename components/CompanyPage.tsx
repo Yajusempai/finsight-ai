@@ -12,6 +12,7 @@ export async function withCompany(
   if (!c.ok) {
     if (c.kind === "invalid") return <div className="p-8"><MessageCard title="Invalid ticker" body={c.message} /></div>;
     if (c.kind === "not_found") return <div className="p-8"><MessageCard title={`${c.ticker} not found`} body={c.message} /></div>;
+    if (c.kind === "config") return <div className="p-8"><MessageCard title="Setup needed" body={c.message} /></div>;
     return <div className="p-8"><MessageCard title="Couldn't load SEC data" body={c.message} retry /></div>;
   }
   if (c.data.years.length === 0) {

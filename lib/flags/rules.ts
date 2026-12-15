@@ -26,7 +26,8 @@ export interface RuleResult {
   end: string;
   status: "triggered" | "clear" | "insufficient_data";
   condition: string; // the rule in words, thresholds included
-  message: string; // what it may indicate — shown only when triggered
+  message: string; // one sentence on what it may indicate — shown only when triggered
+  checks: string[]; // what to look at next in the filing
   evidence: EvidenceMetric[];
   /** Derived comparison, e.g. the growth gap in points. */
   comparison?: { label: string; value: number; format: "points" | "multiple" };
@@ -44,7 +45,7 @@ const metric = (label: string, detail: RatioValue, format: EvidenceMetric["forma
   detail,
 });
 
-type Base = Pick<RuleResult, "id" | "title" | "level" | "condition" | "message">;
+type Base = Pick<RuleResult, "id" | "title" | "level" | "condition" | "message" | "checks">;
 
 function evaluate(base: Base, y: { fiscalYear: number; end: string }, evidence: EvidenceMetric[], test: (v: number[]) => { hit: boolean; comparison?: RuleResult["comparison"] }): RuleResult {
   const head = { ...base, fiscalYear: y.fiscalYear, end: y.end, evidence };
@@ -73,7 +74,8 @@ export function evaluateRules(fin: CompanyFinancials, ratios: YearRatios[]): Rul
           title: "Cash Flow Divergence",
           level: "Review",
           condition: "Revenue growth > 0 and operating cash flow growth < 0",
-          message: "Revenue grew while operating cash flow fell. Sales may not be converting into cash; check receivables, inventory and payment terms.",
+          message: "Revenue grew while operating cash flow fell, so sales may not be converting into cash.",
+          checks: ["Receivables and inventory build-up", "Changes in customer payment terms", "Working-capital lines in the cash flow statement"],
         },
         y,
         [revenue, ocf],
@@ -85,7 +87,8 @@ export function evaluateRules(fin: CompanyFinancials, ratios: YearRatios[]): Rul
           title: "Receivables Outpacing Revenue",
           level: "Review",
           condition: `Revenue growth > 0 and receivables growth − revenue growth ≥ ${pts(T.receivablesGap)}`,
-          message: "Accounts receivable grew much faster than revenue. Collection may be slowing or credit terms loosening; check days sales outstanding and the allowance for doubtful accounts.",
+          message: "Accounts receivable grew much faster than revenue, so collection may be slowing or credit terms loosening.",
+          checks: ["Days sales outstanding trend", "Allowance for doubtful accounts", "Revenue recognised near period end"],
         },
         y,
         [revenue, metric("Accounts Receivable Growth", g("accountsReceivable", "Accounts Receivable"))],
@@ -97,7 +100,8 @@ export function evaluateRules(fin: CompanyFinancials, ratios: YearRatios[]): Rul
           title: "Earnings Quality",
           level: "Review",
           condition: "Net income growth > 0 and operating cash flow growth < 0",
-          message: "Net income rose while operating cash flow fell. Earnings may rely on accruals or one-off items; compare net income with cash flow and review non-cash adjustments.",
+          message: "Net income rose while operating cash flow fell, so earnings may rely on accruals or one-off items.",
+          checks: ["Non-cash adjustments in the cash flow statement", "One-off gains in other income", "Changes in accrued liabilities and deferred revenue"],
         },
         y,
         [metric("Net Income Growth", g("netIncome", "Net Income")), ocf],
@@ -109,7 +113,8 @@ export function evaluateRules(fin: CompanyFinancials, ratios: YearRatios[]): Rul
           title: "Leverage Increase",
           level: "Watch",
           condition: `Debt-to-Equity up ≥ ${T.leverageRiseAbs.toFixed(1)}× or ≥ ${Math.round(T.leverageRiseRel * 100)}% vs prior year`,
-          message: "Financial leverage rose noticeably. Check new borrowing, buybacks or losses reducing equity, and debt maturities.",
+          message: "Financial leverage rose noticeably compared with the prior year.",
+          checks: ["New borrowing in the financing section", "Buybacks or losses reducing equity", "Debt maturity schedule"],
         },
         y,
         [metric(`Debt-to-Equity FY${y.fiscalYear}`, r.debtToEquity, "multiple"), metric(`Debt-to-Equity FY${prev.fiscalYear}`, pr.debtToEquity, "multiple")],
@@ -124,7 +129,8 @@ export function evaluateRules(fin: CompanyFinancials, ratios: YearRatios[]): Rul
           title: "Margin Compression",
           level: "Watch",
           condition: `Operating margin down ≥ ${pts(T.marginDrop)} vs prior year`,
-          message: "Operating margin fell. Check pricing, cost of revenue and operating expense trends.",
+          message: "Operating margin fell compared with the prior year.",
+          checks: ["Pricing and product mix", "Cost of revenue trend", "Operating expense growth versus revenue"],
         },
         y,
         [metric(`Operating Margin FY${y.fiscalYear}`, r.operatingMargin), metric(`Operating Margin FY${prev.fiscalYear}`, pr.operatingMargin)],

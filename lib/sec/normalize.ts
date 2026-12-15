@@ -25,7 +25,7 @@ const ANNUAL_FORMS = new Set(["10-K", "10-K/A"]);
 // 52/53-week fiscal years run 364–371 days; the margin keeps quarters and odd stubs out.
 const MIN_DAYS = 350;
 const MAX_DAYS = 380;
-// shortcut: keeps 5 displayed years + 1 prior year for average-balance ratios; raise if more history is needed.
+// 5 shown + 1 extra year for average balances
 const MAX_YEARS = 6;
 
 const daysBetween = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 86_400_000;

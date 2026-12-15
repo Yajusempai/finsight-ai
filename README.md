@@ -19,7 +19,7 @@ npm test                     # unit tests (Vitest)
 - [x] Stage 2 — Ratio engine (`lib/metrics/ratios.ts`): 8 ratios, each with formula, inputs and a reason when not computable
 - [x] Stage 3 — Red flag rules + evidence (`lib/flags/`): 5 rules, thresholds in one file, each result carries its numbers, formulas and source filings
 - [x] Stage 4 — Dashboard UI: Overview, Red Flag Center, Evidence Explorer, Landing (Benchmarking not built yet)
-- [ ] Stage 5 — Research report
+- [x] Stage 5 — Research report (`lib/report/`): six-section template report behind a `ReportGenerator` interface for a later LLM writer
 - [ ] Stage 6 — Polish + Vercel deploy
 
 ## How XBRL data is normalised (`lib/sec/`)

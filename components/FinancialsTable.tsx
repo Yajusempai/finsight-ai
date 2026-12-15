@@ -20,7 +20,6 @@ function Cell({ dp }: { dp: DataPoint | null }) {
   );
 }
 
-/** Reported values, newest 5 years. Hover for the XBRL tag, click to open the filing. */
 export function FinancialsTable({ data, rows }: { data: CompanyFinancials; rows: MetricKey[] }) {
   const years = data.years.slice(-5);
   return (

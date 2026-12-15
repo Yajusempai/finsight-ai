@@ -23,7 +23,6 @@ export type BadgeLabel = keyof typeof BADGE;
 export const badgeLabel = (r: RuleResult): BadgeLabel =>
   r.status === "triggered" ? r.level : r.status === "clear" ? "Not triggered" : "Cannot evaluate";
 
-/** State is shown by label + filled/outline dot (+ dashed border), never colour alone. */
 export function StatusBadge({ label }: { label: BadgeLabel }) {
   const b = BADGE[label];
   return (
@@ -52,7 +51,7 @@ export function MessageCard({ title, body, retry }: { title: string; body: strin
       <h1 className="text-[20px] font-semibold">{title}</h1>
       <p className="mt-1 text-sm text-slate-600">{body}</p>
       <div className="mt-4 flex gap-2">
-        {/* A plain reload: the failed result is only cached for seconds. */}
+        
         {retry && <a href="" className={button("primary")}>Retry</a>}
         <Link href="/" className={button("secondary")}>Search another company</Link>
       </div>

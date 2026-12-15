@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { loadCompany, type LoadedCompany } from "@/lib/company";
 import { MessageCard } from "./ui";
 
-/** Loads the pipeline for a company route and renders the error states shared by every company screen. */
 export async function withCompany(
   params: Promise<{ ticker: string }>,
   searchParams: Promise<Record<string, string | string[] | undefined>>,

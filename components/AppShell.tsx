@@ -14,7 +14,7 @@ export function AppShell({ c, active, children, path = "" }: { c: LoadedCompany;
     { key: "signals", label: "Red Flag Center", href: `${base}/signals${q}` },
     { key: "evidence", label: "Evidence Explorer", href: firstEvidence ? `${base}/evidence/${firstEvidence.id}${q}` : undefined },
     { key: "report", label: "Research Report", href: `${base}/report${q}` },
-    { key: "benchmark", label: "Benchmarking" }, // shortcut: stretch screen not built yet; enable when /benchmark exists
+    { key: "benchmark", label: "Benchmarking" }, // TODO: benchmark page
   ];
   const nav = (vertical: boolean) =>
     items.map((it) => {

@@ -28,7 +28,6 @@ function build({ company, ratios, signals, fiscalYear }: ReportInput): Report {
   const review = triggered.filter((s) => s.level === "Review");
   const unevaluated = signals.filter((s) => s.status === "insufficient_data");
 
-  // Executive summary
   const signalLine =
     triggered.length === 0
       ? `None of the ${signals.length} rules triggered for ${fy}.`
@@ -39,7 +38,6 @@ function build({ company, ratios, signals, fiscalYear }: ReportInput): Report {
     "Signals are prompts for further review, not conclusions about fraud or financial distress.",
   ]);
 
-  // Financial performance: the displayed window, oldest → newest
   const window = company.years.slice(0, i + 1).slice(-5);
   const first = window[0];
   const performance = section(
@@ -59,7 +57,6 @@ function build({ company, ratios, signals, fiscalYear }: ReportInput): Report {
     ],
   );
 
-  // Profitability
   const marginLine = (label: string, cur: number | null, prev: number | null | undefined) =>
     cur === null ? `${label}: not available` : `${label}: ${pct(cur)}${prev != null ? ` (${ptsMove(cur, prev)} vs FY${p!.fiscalYear})` : ""}`;
   const profitability = section(
@@ -79,7 +76,6 @@ function build({ company, ratios, signals, fiscalYear }: ReportInput): Report {
     ],
   );
 
-  // Liquidity
   const cr = r.currentRatio.value;
   const ocf = v.operatingCashFlow?.value;
   const ni = v.netIncome?.value;
@@ -94,7 +90,6 @@ function build({ company, ratios, signals, fiscalYear }: ReportInput): Report {
       : "Operating cash flow could not be compared with net income.",
   ]);
 
-  // Financial risks
   const de = r.debtToEquity;
   const risks = section(
     "risks",
@@ -109,7 +104,6 @@ function build({ company, ratios, signals, fiscalYear }: ReportInput): Report {
     triggered.map((s) => `${s.title} (${s.level}): ${s.message}`),
   );
 
-  // Due diligence questions
   const questions = section(
     "questions",
     "Further Due Diligence Questions",

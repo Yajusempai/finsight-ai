@@ -1,50 +1,48 @@
 import type { CompanyFinancials, DataPoint, MetricKey } from "@/lib/types";
 import { CONCEPTS } from "@/lib/sec/concepts";
-
-const ROWS: MetricKey[] = ["revenue", "grossProfit", "operatingIncome", "netIncome", "totalAssets", "totalLiabilities", "operatingCashFlow"];
-
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
+import { usd } from "@/lib/format";
 
 function Cell({ dp }: { dp: DataPoint | null }) {
-  if (!dp) return <span className="text-slate-400" title="Not reported in the 10-K for this period. Not estimated.">Not reported</span>;
+  if (!dp) return <span className="text-slate-400" title="Not reported in XBRL">—</span>;
   if (dp.basis === "calculated") {
     return (
       <span title={`Calculated: ${dp.formula}`}>
-        {usd.format(dp.value)} <span className="ml-1 rounded bg-amber-100 px-1 text-[10px] font-medium text-amber-800">CALC</span>
+        {usd(dp.value)} <span className="ml-1 rounded bg-amber-50 px-1 text-[10px] font-semibold text-amber-700">CALC</span>
       </span>
     );
   }
   const s = dp.source;
   return (
-    <a href={s.url} target="_blank" rel="noopener noreferrer" className="hover:text-blue-700 hover:underline"
-       title={`${s.taxonomy}:${s.tag} · ${s.form} filed ${s.filed} · period ${s.start ?? ""}${s.start ? " – " : ""}${s.end}`}>
-      {usd.format(dp.value)}
+    <a href={s.url} target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 hover:underline"
+       title={`${s.taxonomy}:${s.tag} · ${s.form} filed ${s.filed} · period ${s.start ? `${s.start} – ` : ""}${s.end}`}>
+      {usd(dp.value)}
     </a>
   );
 }
 
-export function FinancialsTable({ data }: { data: CompanyFinancials }) {
+/** Reported values, newest 5 years. Hover for the XBRL tag, click to open the filing. */
+export function FinancialsTable({ data, rows }: { data: CompanyFinancials; rows: MetricKey[] }) {
   const years = data.years.slice(-5);
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-      <table className="w-full text-sm">
-        <thead className="bg-slate-50 text-left text-slate-600">
+    <div className="overflow-x-auto">
+      <table className="w-full text-[13px]">
+        <thead className="text-left text-slate-500">
           <tr>
-            <th className="px-4 py-2 font-medium">Reported (USD)</th>
+            <th className="py-2 pr-4 font-medium">USD</th>
             {years.map((y) => (
-              <th key={y.end} className="px-4 py-2 text-right font-medium">
+              <th key={y.end} className="px-3 py-2 text-right font-medium">
                 FY{y.fiscalYear}
-                <div className="text-xs font-normal text-slate-400">ended {y.end}</div>
+                <div className="text-[11px] font-normal text-slate-400">ended {y.end}</div>
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {ROWS.map((k) => (
+          {rows.map((k) => (
             <tr key={k} className="border-t border-slate-100">
-              <td className="px-4 py-2 font-medium">{CONCEPTS[k].label}</td>
+              <td className="py-2 pr-4 font-medium">{CONCEPTS[k].label}</td>
               {years.map((y) => (
-                <td key={y.end} className="px-4 py-2 text-right tabular-nums"><Cell dp={y.values[k]} /></td>
+                <td key={y.end} className="px-3 py-2 text-right tabular-nums"><Cell dp={y.values[k]} /></td>
               ))}
             </tr>
           ))}

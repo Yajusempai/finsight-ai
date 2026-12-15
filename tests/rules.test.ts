@@ -86,6 +86,6 @@ describe("evaluateRules", () => {
   });
   it("never uses verdict words", () => {
     const all = Object.values(run({}, {}));
-    for (const r of all) expect(`${r.title} ${r.message}`).not.toMatch(/fraud|manipulat|misconduct/i);
+    for (const r of all) expect(`${r.title} ${r.message} ${r.checks.join(" ")}`).not.toMatch(/fraud|manipulat|misconduct/i);
   });
 });

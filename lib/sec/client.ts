@@ -11,14 +11,15 @@ export class SecError extends Error {
 
 function userAgent(): string {
   const ua = process.env.SEC_USER_AGENT?.trim();
-  if (!ua) throw new SecError("config", "SEC_USER_AGENT is not set. Copy .env.example to .env.local and add your contact email.");
+  if (!ua) throw new SecError("config", "SEC_USER_AGENT is not set. Add it with a contact email to .env.local, or to the environment variables of your deployment.");
   return ua;
 }
 
 async function secJson<T>(url: string): Promise<T> {
+  const headers = { "User-Agent": userAgent(), Accept: "application/json" };
   let res: Response;
   try {
-    res = await fetch(url, { headers: { "User-Agent": userAgent(), Accept: "application/json" } });
+    res = await fetch(url, { headers });
   } catch (e) {
     throw new SecError("upstream", `Could not reach SEC EDGAR (${(e as Error).message}).`);
   }

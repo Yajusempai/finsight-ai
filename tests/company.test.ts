@@ -32,3 +32,13 @@ describe("loadCompany", () => {
     expect(await loadCompany("../x")).toMatchObject({ ok: false, kind: "invalid" });
   });
 });
+
+describe("triggeredByYear", () => {
+  it("counts triggered rules for every year, newest first", async () => {
+    const { loadCompany } = await import("../lib/company");
+    const c = await loadCompany("T");
+    // FY2023: revenue up, OCF down → cash flow divergence; FY2024 recovers
+    expect(c.ok && c.triggeredByYear.map((y) => y.fiscalYear)).toEqual([2024, 2023]);
+    expect(c.ok && c.triggeredByYear.find((y) => y.fiscalYear === 2023)!.count).toBeGreaterThan(0);
+  });
+});

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { withCompany } from "@/components/CompanyPage";
 import { SignalCard } from "@/components/SignalCard";
-import { badgeLabel, Disclaimer, focus, Overline, Skeleton, type BadgeLabel } from "@/components/ui";
+import { badgeLabel, card, Disclaimer, focus, Overline, Skeleton, type BadgeLabel } from "@/components/ui";
 import { byStatus, type LoadedCompany } from "@/lib/company";
 
 const FILTERS: ("All" | BadgeLabel)[] = ["All", "Review", "Watch", "Not triggered", "Cannot evaluate"];
@@ -31,6 +31,21 @@ function Signals({ c, filter }: { c: LoadedCompany; filter: (typeof FILTERS)[num
         <h1 className="text-[28px] font-bold text-blue-950">Detected financial signals · FY{c.fy}</h1>
         <p className="text-[13px] text-slate-500">{c.signals.length} rules evaluated against FY{c.fy} and the prior fiscal year.</p>
       </header>
+      <section className={card} aria-label="Signals by fiscal year">
+        <h2 className="text-[16px] font-semibold">Triggered signals by year</h2>
+        <p className="text-[12px] text-slate-500">Every fiscal year SEC has data for. Pick a year to see its signals.</p>
+        <ol className="mt-3 flex flex-wrap gap-2">
+          {c.triggeredByYear.map(({ fiscalYear, count }) => (
+            <li key={fiscalYear}>
+              <Link href={`${base}/signals?fy=${fiscalYear}`} aria-current={fiscalYear === c.fy ? "true" : undefined}
+                className={`flex flex-col items-center rounded-lg border px-3 py-1.5 text-[12px] tabular-nums ${focus} ${fiscalYear === c.fy ? "border-blue-950 bg-blue-950 text-white" : count > 0 ? "border-orange-200 bg-orange-50 text-orange-700" : "border-slate-200 text-slate-500"}`}>
+                <span>FY{fiscalYear}</span>
+                <span className="text-[16px] font-semibold">{count}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by state">
         {FILTERS.map((x) => {
           const n = x === "All" ? c.signals.length : c.signals.filter((s) => badgeLabel(s) === x).length;

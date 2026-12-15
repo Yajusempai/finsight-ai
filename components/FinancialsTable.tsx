@@ -21,15 +21,15 @@ function Cell({ dp }: { dp: DataPoint | null }) {
 }
 
 export function FinancialsTable({ data, rows }: { data: CompanyFinancials; rows: MetricKey[] }) {
-  const years = data.years.slice(-5);
+  const years = [...data.years].reverse(); // newest first, as in a 10-K
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-[13px]">
         <thead className="text-left text-slate-500">
           <tr>
-            <th className="py-2 pr-4 font-medium">USD</th>
+            <th className="sticky left-0 whitespace-nowrap bg-white py-2 pr-4 font-medium">USD</th>
             {years.map((y) => (
-              <th key={y.end} className="px-3 py-2 text-right font-medium">
+              <th key={y.end} className="whitespace-nowrap px-3 py-2 text-right font-medium">
                 FY{y.fiscalYear}
                 <div className="text-[11px] font-normal text-slate-400">ended {y.end}</div>
               </th>
@@ -39,7 +39,7 @@ export function FinancialsTable({ data, rows }: { data: CompanyFinancials; rows:
         <tbody>
           {rows.map((k) => (
             <tr key={k} className="border-t border-slate-100">
-              <td className="py-2 pr-4 font-medium">{CONCEPTS[k].label}</td>
+              <td className="sticky left-0 whitespace-nowrap bg-white py-2 pr-4 font-medium">{CONCEPTS[k].label}</td>
               {years.map((y) => (
                 <td key={y.end} className="px-3 py-2 text-right tabular-nums"><Cell dp={y.values[k]} /></td>
               ))}

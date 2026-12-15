@@ -25,8 +25,6 @@ const ANNUAL_FORMS = new Set(["10-K", "10-K/A"]);
 // 52/53-week fiscal years run 364–371 days; the margin keeps quarters and odd stubs out.
 const MIN_DAYS = 350;
 const MAX_DAYS = 380;
-// 5 shown + 1 extra year for average balances
-const MAX_YEARS = 6;
 
 const daysBetween = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 86_400_000;
 
@@ -97,7 +95,7 @@ function fiscalYearEnds(raw: CompanyFactsJson): Map<string, number> {
 }
 
 export function normalizeCompanyFacts(raw: CompanyFactsJson, ticker: string): CompanyFinancials {
-  const ends = [...fiscalYearEnds(raw)].sort(([a], [b]) => a.localeCompare(b)).slice(-MAX_YEARS);
+  const ends = [...fiscalYearEnds(raw)].sort(([a], [b]) => a.localeCompare(b));
 
   const years: FiscalYear[] = ends.map(([end, fiscalYear]) => {
     const values = {} as Record<MetricKey, DataPoint | null>;

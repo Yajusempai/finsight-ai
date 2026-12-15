@@ -35,11 +35,38 @@ export function cleanTicker(input: string): string | null {
 }
 
 type TickerFile = Record<string, { cik_str: number; ticker: string; title: string }>;
+export type Listing = { cik: number; ticker: string; title: string };
 
-export async function lookupTicker(ticker: string): Promise<{ cik: number; ticker: string; title: string } | null> {
+export async function fetchTickerList(): Promise<Listing[]> {
   const all = await secJson<TickerFile>("https://www.sec.gov/files/company_tickers.json");
-  const hit = Object.values(all).find((c) => c.ticker.toUpperCase() === ticker);
-  return hit ? { cik: hit.cik_str, ticker: hit.ticker, title: hit.title } : null;
+  return Object.values(all).map((c) => ({ cik: c.cik_str, ticker: c.ticker.toUpperCase(), title: c.title }));
+}
+
+export async function lookupTicker(ticker: string): Promise<Listing | null> {
+  return (await fetchTickerList()).find((c) => c.ticker === ticker) ?? null;
+}
+
+/**
+ * Ticker matches first (exact, then prefix), then company names containing every word typed.
+ * The SEC file is ordered roughly by market cap, so ties keep that order.
+ */
+export function searchListings(list: Listing[], query: string, limit = 8): Listing[] {
+  const q = query.trim().toUpperCase();
+  if (!q) return [];
+  const words = q.split(/\s+/);
+  const rank = (c: Listing) => {
+    if (c.ticker === q.replace(/\./g, "-")) return 0;
+    if (c.ticker.startsWith(q)) return 1;
+    const name = c.title.toUpperCase();
+    if (name.startsWith(q)) return 2;
+    return words.every((w) => name.includes(w)) ? 3 : -1;
+  };
+  return list
+    .map((c, i) => ({ c, r: rank(c), i }))
+    .filter((x) => x.r >= 0)
+    .sort((a, b) => a.r - b.r || a.i - b.i)
+    .slice(0, limit)
+    .map((x) => x.c);
 }
 
 export function fetchCompanyFacts(cik: number): Promise<CompanyFactsJson> {

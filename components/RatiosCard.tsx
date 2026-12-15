@@ -7,7 +7,7 @@ const KEYS = Object.keys(RATIO_META) as RatioKey[];
 
 export function RatiosCard({ rows }: { rows: YearRatios[] }) {
   const [formulas, setFormulas] = useState(false);
-  const years = rows.slice(-5);
+  const years = [...rows].reverse();
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="mb-3 flex items-center justify-between">
@@ -21,14 +21,14 @@ export function RatiosCard({ rows }: { rows: YearRatios[] }) {
         <table className="w-full text-[13px]">
           <thead className="text-left text-slate-500">
             <tr>
-              <th className="py-2 pr-4 font-medium">Ratio</th>
-              {years.map((y) => <th key={y.end} className="px-3 py-2 text-right font-medium">FY{y.fiscalYear}</th>)}
+              <th className="sticky left-0 whitespace-nowrap bg-white py-2 pr-4 font-medium">Ratio</th>
+              {years.map((y) => <th key={y.end} className="whitespace-nowrap px-3 py-2 text-right font-medium">FY{y.fiscalYear}</th>)}
             </tr>
           </thead>
           <tbody>
             {KEYS.map((k) => (
               <tr key={k} className="border-t border-slate-100">
-                <td className="py-2 pr-4">
+                <td className="sticky left-0 whitespace-nowrap bg-white py-2 pr-4">
                   <div className="font-medium">{RATIO_META[k].label}</div>
                   {formulas && <div className="text-[12px] text-slate-500">{RATIO_META[k].formula}</div>}
                 </td>

@@ -74,7 +74,7 @@ function Overview({ c }: { c: LoadedCompany }) {
             </p>
           )}
           <div className="mt-3">
-            <TrendChart rows={c.data.years.slice(-5).map((yr) => ({
+            <TrendChart rows={c.data.years.map((yr) => ({
               fy: `FY${yr.fiscalYear}`,
               revenue: yr.values.revenue?.value ?? null,
               ocf: yr.values.operatingCashFlow?.value ?? null,

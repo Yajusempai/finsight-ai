@@ -34,6 +34,7 @@ export async function loadCompany(rawTicker: string, fyParam?: string | string[]
     yearIndex,
     signalYears,
     signals: results.filter((r) => r.fiscalYear === fy), // rule order
+    triggeredByYear: signalYears.map((y) => ({ fiscalYear: y, count: results.filter((r) => r.fiscalYear === y && r.status === "triggered").length })),
   };
 }
 

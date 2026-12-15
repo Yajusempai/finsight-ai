@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache";
 import type { CompanyFinancials } from "../types";
-import { fetchCompanyFacts, lookupTicker, SecError } from "./client";
+import { fetchCompanyFacts, fetchTickerList, lookupTicker, searchListings, SecError, type Listing } from "./client";
 import { normalizeCompanyFacts } from "./normalize";
 
 export type FinancialsResult =
@@ -25,5 +25,18 @@ export async function getCompanyFinancials(ticker: string): Promise<FinancialsRe
     cacheLife("seconds");
     if (e instanceof SecError) return { ok: false, kind: e.kind, message: e.message };
     return { ok: false, kind: "upstream", message: "Unexpected error while reading SEC data." };
+  }
+}
+
+/** Search over every company in SEC's ticker list. The list is cached for a day. */
+export async function searchCompanies(query: string): Promise<Listing[]> {
+  "use cache";
+  cacheLife("days");
+  try {
+    return searchListings(await fetchTickerList(), query);
+  } catch (e) {
+    console.error(e);
+    cacheLife("seconds");
+    return [];
   }
 }

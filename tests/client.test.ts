@@ -22,3 +22,28 @@ describe("SEC requests", () => {
     if (saved !== undefined) process.env.SEC_USER_AGENT = saved;
   });
 });
+
+describe("searchListings", async () => {
+  const { searchListings } = await import("../lib/sec/client");
+  // Order matters: SEC's file is roughly by market cap.
+  const list = [
+    { cik: 1, ticker: "AAPL", title: "Apple Inc." },
+    { cik: 2, ticker: "MSFT", title: "MICROSOFT CORP" },
+    { cik: 3, ticker: "BRK-B", title: "BERKSHIRE HATHAWAY INC" },
+    { cik: 4, ticker: "APLE", title: "Apple Hospitality REIT, Inc." },
+    { cik: 5, ticker: "AA", title: "Alcoa Corp" },
+  ];
+  const tickers = (q: string) => searchListings(list, q).map((c) => c.ticker);
+
+  it("puts an exact ticker first, then ticker prefixes, then names", () => {
+    expect(tickers("aa")).toEqual(["AA", "AAPL"]);
+    expect(tickers("apple")).toEqual(["AAPL", "APLE"]);
+  });
+  it("matches every word of a company name, and class shares with a dot", () => {
+    expect(tickers("hathaway berkshire")).toEqual(["BRK-B"]);
+    expect(tickers("brk.b")).toEqual(["BRK-B"]);
+  });
+  it("returns nothing for blank input", () => {
+    expect(tickers("  ")).toEqual([]);
+  });
+});

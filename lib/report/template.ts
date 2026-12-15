@@ -38,7 +38,7 @@ function build({ company, ratios, signals, fiscalYear }: ReportInput): Report {
     "Signals are prompts for further review, not conclusions about fraud or financial distress.",
   ]);
 
-  const window = company.years.slice(0, i + 1).slice(-5);
+  const window = company.years.slice(0, i + 1);
   const first = window[0];
   const performance = section(
     "performance",

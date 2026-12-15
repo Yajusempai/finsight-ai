@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { LoadedCompany } from "@/lib/company";
 import { focus } from "./ui";
+import { YearSelect } from "./YearSelect";
 
 type Nav = "overview" | "signals" | "evidence" | "report";
 
@@ -50,16 +51,8 @@ export function AppShell({ c, active, children, path = "" }: { c: LoadedCompany;
             <span className="font-semibold text-blue-950">{c.data.name}</span>
             <span className="text-slate-500"> · {c.ticker}</span>
           </div>
-          {c.signalYears.length > 0 && (
-            <div className="flex items-center gap-1 text-sm" role="group" aria-label="Fiscal year">
-              <span className="mr-1 text-slate-500">Fiscal year</span>
-              {[...c.signalYears].reverse().map((fy) => (
-                <Link key={fy} href={`${base}${path}?fy=${fy}`} aria-current={fy === c.fy ? "true" : undefined}
-                  className={`rounded-md px-2 py-1 tabular-nums ${focus} ${fy === c.fy ? "bg-blue-950 text-white" : "text-slate-600 hover:bg-slate-100"}`}>
-                  FY{fy}
-                </Link>
-              ))}
-            </div>
+          {c.signalYears.length > 0 && c.fy !== null && (
+            <YearSelect years={c.signalYears} value={c.fy} href={`${base}${path}`} />
           )}
         </div>
         {children}
